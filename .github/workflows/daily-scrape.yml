@@ -1,0 +1,33 @@
+name: Daily Mynet Excel Update
+
+on:
+  schedule:
+    # Her gün 18:16 TSİ (15:16 UTC)
+    - cron: "16 15 * * *"
+  workflow_dispatch:
+
+jobs:
+  update-excel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4 openpyxl
+
+      - name: Fetch data and update Daily.xlsx
+        run: python scraper.py
+
+      - name: Commit and push updated Excel
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add Daily.xlsx
+          git commit -m "Günlük Mynet borsa verileri eklendi" || exit 0
+          git push
